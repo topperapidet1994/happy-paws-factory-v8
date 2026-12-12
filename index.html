@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Paws TpT Worksheet Studio · Safe GitHub Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Mali:wght@400;600;700&family=Patrick+Hand&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="ui-theme-kawaii_pink">
+<div class="container">
+<header class="hero-card">
+<div>
+<span class="hero-badge">Happy Paws Learning · Safe GitHub Studio</span>
+<h1>ระบบผลิตชุดใบงานขาย TpT (ปลอดภัย ไม่ฝังคีย์ในโค้ด + รูปแบบอิสระ)</h1>
+<p>หน้าตาและเวิร์กโฟลว์แบบเดิม · คีย์ AI กรอกเฉพาะในเครื่องคุณ · ออกแบบเลย์เอาต์หลากหลายไม่ซ้ำแพทเทิร์น · แก้ไขได้จริงทุกหน้า</p>
+</div>
+<div class="hero-pill-box">
+<div>มาตรฐานกระดาษ: <strong>8.5 × 11 inches</strong></div>
+<div>โหมดความปลอดภัย: <strong>Client Session Key</strong></div>
+</div>
+</header>
+
+<div class="card" style="padding:14px 18px; margin-bottom:14px; background:#F8FAFC; border:1.5px solid #CBD5E1;">
+<div class="grid-3" style="margin-bottom:0; align-items:end; gap:10px;">
+<div class="form-group" style="margin-bottom:0;">
+<label>Gemini API Key (ใช้เฉพาะในเบราว์เซอร์เครื่องนี้ — ไม่บันทึกลง GitHub)</label>
+<input type="password" id="geminiApiKeyInput" placeholder="วางคีย์ AIza... ที่นี่" onchange="saveSessionApiKey()">
+</div>
+<div class="form-group" style="margin-bottom:0;">
+<label>โมเดล AI</label>
+<select id="geminiModelSelect">
+<option value="gemini-2.5-flash" selected>gemini-2.5-flash (เร็วและคุ้มค่า)</option>
+<option value="gemini-2.5-pro">gemini-2.5-pro (วิเคราะห์โจทย์ซับซ้อน)</option>
+</select>
+</div>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" class="secondary-pill-btn" onclick="saveSessionApiKey()">บันทึกคีย์ชั่วคราว</button>
+<button type="button" class="secondary-pill-btn" onclick="clearSessionApiKey()">ล้างคีย์ออก</button>
+</div>
+</div>
+<div id="apiKeyStatusText" style="font-size:0.78rem; color:#475569; margin-top:6px;">
+สถานะคีย์: ยังไม่ได้กรอกคีย์ (หากยังไม่กรอก ระบบยังสร้างชุดตัวอย่างรูปแบบอิสระและทดสอบแก้ไข/ส่งออก PDF ได้ทันที)
+</div>
+</div>
+
+<div class="tab-bar">
+<button type="button" id="tabBuilder" class="tab-btn active" onclick="switchTab('builder')">1. สร้างใบงานรูปแบบอิสระ (AI Layout)</button>
+<button type="button" id="tabClipart" class="tab-btn" onclick="switchTab('clipart')">2. คลังภาพในเครื่อง &amp; สร้างภาพ AI</button>
+<button type="button" id="tabTptStudio" class="tab-btn" onclick="switchTab('tptStudio')">3. ปก 1:1 + Preview 4 หน้า + Teacher Guide &amp; SEO</button>
+</div>
+
+<div id="panelBuilder" class="card">
+<h2 class="section-card-title">ตั้งค่าสินค้าต้นแบบ TpT (AI Layout Architect + Consistency Checker)</h2>
+<div class="grid-3">
+<div class="form-group">
+<label>ระดับชั้น (Grade Level)</label>
+<select id="grade" onchange="updateSubjects()"></select>
+</div>
+<div class="form-group">
+<label>กลุ่มสาระ / วิชา (Subject)</label>
+<select id="subject" onchange="updateStandards()"></select>
+</div>
+<div class="form-group">
+<label>มาตรฐาน / ชุดกิจกรรม (Skill / Blueprint)</label>
+<select id="standard"></select>
+</div>
+</div>
+
+<div class="grid-4">
+<div class="form-group">
+<label>จำนวนหน้าใบงาน (แนะนำชุดต้นแบบ 20 หน้า)</label>
+<input type="number" id="totalPages" min="1" max="100" value="20">
+</div>
+<div class="form-group">
+<label>สไตล์ภาพประกอบ (Visual Style)</label>
+<select id="cuteStyle">
+<option value="Clean Children's Educational Clipart" selected>Clean Educational Clipart (ลายเส้นคมชัด)</option>
+<option value="Kawaii Woodland Animals">Kawaii Woodland Animals (สัตว์ป่าน่ารัก)</option>
+<option value="Sweet Bakery & Healthy Foods">Sweet Bakery &amp; Foods (อาหารและขนม)</option>
+<option value="Ocean Friends & Sea Life">Ocean Friends (สัตว์ทะเล)</option>
+</select>
+</div>
+<div class="form-group">
+<label>ระดับความยาก (Scaffolding)</label>
+<select id="difficulty">
+<option value="On-Level Grade 1 Standard" selected>มาตรฐานตรงระดับชั้น (On-Level)</option>
+<option value="Beginner / Extra Clues">ง่าย (มีคำใบ้ช่วยเพิ่ม)</option>
+<option value="Challenge / Multi-Step Deduction">ท้าทาย (คิดวิเคราะห์หลายชั้น)</option>
+</select>
+</div>
+<div class="form-group">
+<label>ชื่อร้าน / ลิขสิทธิ์ท้ายหน้า (Terms of Use Footer)</label>
+<input type="text" id="brandFooter" value="© Happy Paws Learning · Single Classroom Use Only">
+</div>
+</div>
+
+<div class="clipart-mode-bar">
+<div>
+<div style="font-weight:700; font-size:0.9rem; color:#1E293B;">โหมดจับคู่ภาพในคลัง (เข้มงวดเฉพาะหมวดที่เลือก):</div>
+<div style="font-size:0.78rem; color:#475569;">ใช้เฉพาะภาพที่มีอยู่จริงในหมวดที่เลือกเท่านั้น ห้ามดึงภาพข้ามหมวดเด็ดขาด</div>
+</div>
+<div class="mode-btn-group">
+<button type="button" id="modeBtnFixed" class="mode-choice-btn active" onclick="setClipartMode('fixed_category')">ใช้เฉพาะหมวดที่เลือก (แนะนำ)</button>
+<button type="button" id="modeBtnAi" class="mode-choice-btn" onclick="setClipartMode('ai_auto')">ตามหมวดของแต่ละหน้า (ไม่ข้ามหมวด)</button>
+<button type="button" id="modeBtnMix" class="mode-choice-btn" onclick="setClipartMode('mix_available')">จับคู่ตรงคำในหมวดที่เลือกเท่านั้น</button>
+</div>
+<div style="min-width:210px;">
+<select id="worksheetCategorySelect" style="width:100%; padding:8px 10px; border-radius:11px; border:1.5px solid #CBD5E1; background:#FFFFFF; font-size:0.85rem; font-weight:600;" onchange="if(generatedPages.length) applyAppearanceAndRender();"></select>
+</div>
+</div>
+
+<div class="form-group">
+<label>ต้องการเพิ่มแนวไหนเป็นพิเศษ / สั่ง AI ออกแบบรูปแบบเพิ่ม</label>
+<input type="text" id="customTopic" placeholder="เช่น ขอรูปแบบหลากหลายไม่ซ้ำกันทุกหน้า เช่น แถบวัดความยาว ตารางถูกผิด เรื่องเล่าสั้น แบบรูป และนับจำนวน">
+</div>
+
+<div style="text-align:center; margin-top:8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+<button type="button" id="btnGenerate" class="primary-btn" onclick="startBatchGeneration()">สร้างใบงานรูปแบบอิสระ &amp; ตรวจจุดขัดแย้ง</button>
+<button type="button" id="btnAiRedesignLayouts" class="secondary-pill-btn" style="padding:12px 18px; font-size:0.9rem;" onclick="aiRedesignAllPageLayouts()">ให้ AI ออกแบบรูปแบบหน้าใหม่ทั้งหมด (ไม่ซ้ำแพทเทิร์น)</button>
+</div>
+
+<div id="progressWrap" class="progress-wrap hidden">
+<div id="progressText" class="progress-text">กำลังเตรียมสร้างใบงาน...</div>
+<div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+</div>
+
+<div id="auditFixPanel" class="seo-box hidden" style="margin-top:12px; background:#FFFBEB; border-color:#F59E0B;">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+<strong id="auditSummaryTitle" style="color:#92400E;">ผลการตรวจสอบความถูกต้องและรูปแบบของใบงาน</strong>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" id="btnAutoFixAll" class="primary-btn" style="padding:6px 14px; font-size:0.82rem;" onclick="autoFixAllFlaggedPagesOneClick()">ให้ AI แก้ไขจุดผิดพลาดจริงทุกหน้าในคลิกเดียว</button>
+<button type="button" class="secondary-pill-btn" onclick="autoFixEntirePacketWithAi()">ให้ AI ปรับปรุงเนื้อหา+รูปแบบทุกหน้า</button>
+<button type="button" class="secondary-pill-btn" onclick="runFullQualityAudit(true)">ตรวจซ้ำทั้งหมด</button>
+</div>
+</div>
+<div id="auditIssuesList" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
+</div>
+
+<div id="pageFixModal" class="seo-box hidden" style="margin-top:12px; background:#F8FAFC; border-color:#3B82F6;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+<strong id="fixModalTitle" style="color:#1E3A8A;">แก้ไขใบงานรายหน้า</strong>
+<button type="button" class="secondary-pill-btn" onclick="closePageFixModal()">ปิดหน้าต่างแก้ไข</button>
+</div>
+<input type="hidden" id="fixPageIndexInput">
+<div class="grid-3" style="gap:10px; margin-bottom:8px;">
+<div class="form-group" style="margin-bottom:0;">
+<label>รูปแบบเลย์เอาต์ของหน้านี้ (Layout Blueprint)</label>
+<select id="fixLayoutStyleSelect">
+<option value="auto_variety">AI เลือกให้เหมาะกับโจทย์ (ไม่ซ้ำกัน)</option>
+<option value="counting_board">นับจำนวน + กล่องเขียนเลขใหญ่ + วงกลม</option>
+<option value="length_scale_bars">แถบเปรียบเทียบความยาว / สเกลขนาด</option>
+<option value="split_sort_zones">กระดานแยกหมวดหมู่ซ้าย-ขวา</option>
+<option value="logic_matrix_grid">ตารางตรรกะจับคู่ / ระดับขนาด</option>
+<option value="true_false_table">ตารางข้อความ True / False</option>
+<option value="story_focus_card">กล่องเรื่องเล่าสั้น + คำถามวิเคราะห์</option>
+<option value="pattern_strip_cards">แถบลำดับแบบรูป + ตัวเลือก</option>
+<option value="odd_one_out_quad">ตาราง 4 ช่องหาตัวที่แตกต่าง</option>
+<option value="riddle_spotlight">การ์ดปริศนาทายคำใบ้</option>
+</select>
+</div>
+<div class="form-group" style="margin-bottom:0;">
+<label>ชื่อหัวข้อบนใบงาน (Page Title - English)</label>
+<input type="text" id="fixPageTitleInput">
+</div>
+<div class="form-group" style="margin-bottom:0;">
+<label>คำชี้แจงโจทย์ (Directions - English)</label>
+<input type="text" id="fixDirectionsInput">
+</div>
+</div>
+<div class="form-group" style="margin-bottom:8px;">
+<label>คำใบ้ / ข้อความโจทย์ / ลำดับ (1 บรรทัดต่อ 1 รายการ)</label>
+<textarea id="fixCluesTextarea" rows="3" style="width:100%; border-radius:10px; border:1.5px solid #CBD5E1; padding:8px;"></textarea>
+</div>
+<div class="grid-4" style="gap:10px; margin-bottom:8px;">
+<div class="form-group" style="margin-bottom:0;">
+<label>รายการ A (คำศัพท์ภาพในหมวด)</label>
+<input type="text" id="fixChoiceAInput">
+</div>
+<div class="form-group" style="margin-bottom:0;">
+<label>รายการ B (คำศัพท์ภาพในหมวด)</label>
+<input type="text" id="fixChoiceBInput">
+</div>
+<div class="form-group" style="margin-bottom:0;">
+<label>รายการ C (คำศัพท์ภาพในหมวด)</label>
+<input type="text" id="fixChoiceCInput">
+</div>
+<div class="form-group" style="margin-bottom:0;">
+<label>รายการ D (คำศัพท์ภาพในหมวด)</label>
+<input type="text" id="fixChoiceDInput">
+</div>
+</div>
+<div class="grid-2" style="gap:10px; margin-bottom:8px;">
+<div class="form-group" style="margin-bottom:0;">
+<label>คำถามมุมล่างซ้าย / คำถามท้ายหน้า (เช่น How many ...?)</label>
+<input type="text" id="fixFollowUpInput">
+</div>
+<div class="form-group" style="margin-bottom:0;">
+<label>เฉลยคำตอบ (Correct Answer)</label>
+<input type="text" id="fixCorrectAnswerInput">
+</div>
+</div>
+<div class="form-group" style="margin-bottom:10px;">
+<label>คำอธิบายเฉลย (Answer Explanation)</label>
+<input type="text" id="fixExplanationInput">
+</div>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" class="primary-btn" style="padding:8px 16px; font-size:0.86rem;" onclick="savePageFixAndReRender()">บันทึกการแก้ไข &amp; อัปเดตหน้าทันที</button>
+<button type="button" class="secondary-pill-btn" onclick="regenerateSinglePageWithAi()">ให้ AI สร้างและออกแบบหน้านี้ใหม่</button>
+</div>
+</div>
+</div>
+
+<div id="panelClipart" class="card hidden">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+<h2 class="section-card-title" style="margin:0;">คลังภาพในเซสชัน &amp; สร้างภาพประกอบด้วย AI</h2>
+<button type="button" class="secondary-pill-btn" onclick="clearSessionClipart()">ล้างรูปในเซสชัน</button>
+</div>
+
+<div class="grid-3" style="margin-bottom:10px;">
+<div class="form-group" style="margin-bottom:0;">
+<label>หมวดหมู่ที่จะจัดเก็บภาพ</label>
+<select id="uploadCategoryChoice" onchange="syncSelectedCategoryFromUpload(this.value)"></select>
+</div>
+<div class="form-group" style="margin-bottom:0;">
+<label>คำศัพท์ภาพ AI (ภาษาอังกฤษ)</label>
+<input type="text" id="aiClipartKeywordInput" placeholder="เช่น lion, monkey, zebra, elephant">
+</div>
+<div style="display:flex; align-items:flex-end;">
+<button type="button" id="btnGenerateAiClipart" class="primary-btn" style="width:100%; padding:10px 14px; font-size:0.86rem;" onclick="handleDedicatedAiClipartGeneration()">สร้างภาพด้วย AI</button>
+</div>
+</div>
+
+<div class="upload-dropzone" onclick="document.getElementById('clipartFileInput').click()">
+<div style="font-size:1.05rem; font-weight:700; color:#1E293B;">คลิกเพื่อเลือกรูปภาพจากเครื่อง (PNG / JPG)</div>
+<div style="font-size:0.82rem; color:#64748B; margin-top:4px;">ตั้งชื่อไฟล์ภาษาอังกฤษตรงคำศัพท์ เช่น lion.png, bear.png, giraffe.png</div>
+<input type="file" id="clipartFileInput" accept="image/*" multiple class="hidden" onchange="handleClipartUpload(this.files)">
+</div>
+
+<div id="uploadStatusText" style="font-size:0.86rem; font-weight:600; color:#7C3AED; margin-bottom:10px;"></div>
+<div id="catChipsRow" class="cat-chips-row"></div>
+<div id="clipartGalleryGrid" class="clipart-gallery-grid"></div>
+</div>
+
+<div id="panelTptStudio" class="card hidden">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+<h2 class="section-card-title" style="margin:0;">TpT Product Studio: Cover 1:1 + Preview PDF + Teacher Guide &amp; SEO</h2>
+<button type="button" id="btnGenMarketing" class="primary-btn" style="padding:9px 18px; font-size:0.88rem;" onclick="generateTptMarketingAssets()">สร้างชุดลงขาย TpT ครบชุด</button>
+</div>
+<div class="tpt-studio-grid">
+<div>
+<div style="font-weight:700; font-size:0.9rem; margin-bottom:6px; text-align:center;">หน้าปกสินค้า 1:1 (1000×1000 px)</div>
+<div class="cover-square-box">
+<canvas id="tptCoverCanvas" width="1000" height="1000"></canvas>
+</div>
+<div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+<button type="button" class="dl-cover-btn" onclick="downloadCoverPng()">โหลดปก 1:1 (.PNG)</button>
+<button type="button" class="dl-zip-btn" onclick="downloadFullTpTProductBundleZip()">โหลดครบชุดพร้อมขาย TpT (.ZIP)</button>
+</div>
+</div>
+<div>
+<div class="seo-box">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<strong>ชื่อเรื่อง SEO สำหรับ TpT:</strong>
+<button type="button" class="secondary-pill-btn" style="padding:4px 10px; font-size:0.78rem;" onclick="copyTextById('seoTitleInput')">คัดลอกชื่อ</button>
+</div>
+<input type="text" id="seoTitleInput" style="width:100%; margin-top:6px; padding:8px; border-radius:10px; border:1.5px solid #CBD5E1; font-weight:700;">
+<div style="margin-top:6px; font-size:0.84rem;"><strong>ราคาแนะนำบน TpT:</strong> <span id="suggestedPriceBadge" style="color:#059669; font-weight:700;">$4.50</span></div>
+</div>
+<div class="seo-box">
+<div style="display:flex; justify-content:space-between; align-items:center;">
+<strong>Product Description &amp; Teacher Guide:</strong>
+<button type="button" class="secondary-pill-btn" style="padding:4px 10px; font-size:0.78rem;" onclick="copyDescriptionPlain()">คัดลอกคำอธิบาย</button>
+</div>
+<textarea id="seoDescBox" rows="8" style="width:100%; margin-top:6px; padding:8px; border-radius:10px; border:1.5px solid #CBD5E1; font-size:0.84rem;"></textarea>
+</div>
+<div class="seo-box">
+<strong>แท็กค้นหา SEO (TpT Keywords):</strong>
+<div id="seoTagsContainer" style="margin-top:6px;"></div>
+</div>
+</div>
+</div>
+<div style="margin-top:16px;">
+<div style="font-weight:700; font-size:0.94rem; margin-bottom:4px;">ตัวอย่างหน้าจริง 4 หน้า (Preview PDF &amp; Listing Thumbnails)</div>
+<div id="showcase4Grid" class="showcase-4-grid"></div>
+</div>
+</div>
+
+<div id="toolbarCard" class="toolbar-card hidden">
+<div class="toolbar-controls">
+<div class="inline-field">
+<label>เวอร์ชันการพิมพ์ (Print Edition):</label>
+<select id="themeSelector" onchange="applyAppearanceAndRender()">
+<option value="bw_ink_saver" selected>Version A: Printer-Friendly (ขาวดำประหยัดหมึกครู)</option>
+<option value="kawaii_pink">Version B1: Color Edition — Pastel Rose (กรอบสีชมพูสะอาดตา)</option>
+<option value="sunny_mint">Version B2: Color Edition — Mint Teal (กรอบสีเขียวมิ้นต์สะอาดตา)</option>
+<option value="sky_lavender">Version B3: Color Edition — Sky Indigo (กรอบสีฟ้าครามสะอาดตา)</option>
+</select>
+</div>
+<div class="inline-field">
+<label>ฟอนต์เฉพาะบนใบงาน (Worksheet Font):</label>
+<select id="fontSelector" onchange="applyAppearanceAndRender()">
+<option value="Comic Neue" selected>Comic Neue (ฟอนต์เด็กอ่านง่ายมาตรฐาน)</option>
+<option value="Fredoka">Fredoka (กลมหนา ชัดเจน)</option>
+<option value="Patrick Hand">Patrick Hand (ลายมือครูประถม)</option>
+</select>
+</div>
+</div>
+<div class="toolbar-buttons">
+<button type="button" id="btnDownloadPdf" class="dl-pdf-btn" onclick="exportExactUsLetterPdf()">โหลด PDF ใบงาน + เฉลย (8.5×11")</button>
+<button type="button" class="dl-cover-btn" onclick="switchTab('tptStudio')">ไปหน้าปก + Preview + Teacher Guide (.ZIP)</button>
+<button type="button" id="btnToggleKey" class="sec-btn" onclick="toggleAnswerKey()">แสดง/ซ่อนหน้าเฉลย (Answer Key)</button>
+</div>
+</div>
+</div>
+
+<div id="previewBanner" class="preview-banner hidden">
+<span id="qualityReportBanner"><strong>พรีวิวไฟล์ PDF มาตรฐาน TpT · US Letter (8.5 × 11 inches)</strong></span>
+<span id="pageCountBadge" class="fill-badge">0 Pages Ready</span>
+</div>
+
+<div id="printRoot">
+<div id="output" class="output"></div>
+<div id="answerSection" class="output"></div>
+</div>
+
+<script src="layout-engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
